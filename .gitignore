@@ -1,0 +1,24 @@
+# Dependencias
+node_modules/
+
+# Builds y cachés
+dist/
+out-tsc/
+.angular/
+coverage/
+tmp/
+
+# Base de datos local
+*.db
+*.db-journal
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Sistema e IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
