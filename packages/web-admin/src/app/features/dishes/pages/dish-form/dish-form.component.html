@@ -9,7 +9,16 @@
   </div>
 
   @if (error()) {
-    <div class="alert-error">{{ error() }}</div>
+    <div
+      id="server-error"
+      class="alert-error"
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+      tabindex="-1"
+    >
+      {{ error() }}
+    </div>
   }
 
   <form class="card form-card" novalidate (ngSubmit)="onSubmit()">

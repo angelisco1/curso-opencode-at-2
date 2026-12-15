@@ -409,4 +409,69 @@ test.describe('Formulario de platos accesible', () => {
     await expectTextContrast(page.locator('#dish-name-error'))
     await expectTextContrast(page.locator('.error-summary'))
   })
+
+  test('error de servidor accesible, traducido y con estado de carga', async ({ page }) => {
+    await openNewDishForm(page)
+
+    let postAttempts = 0
+    let serverMessage = 'Dish name is required'
+    let releaseFirstResponse!: () => void
+    const firstResponseGate = new Promise<void>(resolve => {
+      releaseFirstResponse = resolve
+    })
+
+    await page.route('**/api/v1/restaurants/rest-1/dishes', async route => {
+      if (route.request().method() !== 'POST') {
+        await route.continue()
+        return
+      }
+      postAttempts++
+      if (postAttempts === 1) {
+        await firstResponseGate
+      }
+      await route.fulfill({
+        status: 400,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: 'DishNameRequiredError', message: serverMessage })
+      })
+    })
+
+    await pressTab(page)
+    await pressEnter(page)
+    await expect(page.getByRole('main')).toBeFocused()
+    await pressTab(page)
+    await pressTab(page)
+
+    const name = page.getByLabel('Nombre del plato')
+    const price = page.getByLabel('Precio (€)')
+    await expect(name).toBeFocused()
+    await typeText(page, `Plato Error ${Date.now()}`)
+    await pressTab(page)
+    await expect(price).toBeFocused()
+    await clearAndType(page, '15')
+
+    const save = page.locator('button[type="submit"]')
+    await tabTo(page, save, 15)
+    await expect(save).toBeFocused()
+    await pressEnter(page)
+
+    await expect(save).toBeDisabled()
+    await expect(save).toHaveAttribute('aria-busy', 'true')
+    releaseFirstResponse()
+
+    const alert = page.getByRole('alert')
+    await expect(alert).toBeVisible()
+    await expect(alert).toHaveText('El nombre del plato es obligatorio')
+    await expect(alert).toBeFocused()
+    await expect(save).toBeEnabled()
+    await expect(save).toHaveAttribute('aria-busy', 'false')
+
+    serverMessage = 'Unexpected server failure'
+    await tabTo(page, save, 30)
+    await expect(save).toBeFocused()
+    await pressEnter(page)
+    await expect(alert).toHaveText('Error al guardar el plato.')
+    await expect(save).toBeEnabled()
+    await expect(save).toHaveAttribute('aria-busy', 'false')
+  })
 })

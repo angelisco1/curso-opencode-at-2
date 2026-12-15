@@ -198,6 +198,29 @@ export class DishFormComponent implements OnInit {
     document.getElementById(fieldId)?.focus()
   }
 
+  private translateServerError(message?: string): string {
+    if (!message) {
+      return 'Error al guardar el plato.'
+    }
+
+    if (message.startsWith('Invalid category')) {
+      return 'La categoría no es válida'
+    }
+
+    const translations: Record<string, string> = {
+      'Dish name is required': 'El nombre del plato es obligatorio',
+      'Price must be a positive number': 'El precio debe ser mayor que 0',
+      'Dish not found': 'No se encontró el plato',
+      'Restaurant ID is required': 'El restaurante es obligatorio',
+      'Restaurant not found': 'No se encontró el restaurante',
+      'Ingredient not found': 'No se encontró el ingrediente',
+      'Ingredient ID is required': 'Selecciona un ingrediente válido',
+      'Ingredient quantity must be positive': 'La cantidad debe ser mayor que 0'
+    }
+
+    return translations[message] ?? 'Error al guardar el plato.'
+  }
+
   private validateForm(): ValidationErrors {
     const errors: ValidationErrors = {}
 
@@ -234,7 +257,8 @@ export class DishFormComponent implements OnInit {
       }
       this.router.navigate(['/restaurants', this.restaurantId, 'dishes'])
     } catch (err: any) {
-      this.error.set(err?.error?.message ?? 'Error al guardar el plato.')
+      this.error.set(this.translateServerError(err?.error?.message))
+      this.focusAfterRender('#server-error')
     } finally {
       this.loading.set(false)
     }
