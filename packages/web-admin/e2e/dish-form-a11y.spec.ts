@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import {
   authenticate,
   clearAndType,
@@ -77,6 +77,57 @@ async function expectMinimumTargetSize(locator: ReturnType<Page['locator']>): Pr
   expect(box, 'El control debe tener caja visible').not.toBeNull()
   expect(box!.width, 'Ancho mínimo del objetivo').toBeGreaterThanOrEqual(24)
   expect(box!.height, 'Alto mínimo del objetivo').toBeGreaterThanOrEqual(24)
+}
+
+async function expectTextContrast(
+  locator: Locator,
+  pseudoElement?: string,
+  minimum = 4.5
+): Promise<void> {
+  const info = await locator.evaluate((el, pseudo) => {
+    const parseColor = (color: string) => {
+      const match = color.match(/rgba?\(([^)]+)\)/)
+      if (!match) return { r: 0, g: 0, b: 0, a: 1 }
+      const parts = match[1].split(',').map(part => parseFloat(part.trim()))
+      return { r: parts[0], g: parts[1], b: parts[2], a: parts[3] ?? 1 }
+    }
+
+    const style = pseudo ? getComputedStyle(el, pseudo) : getComputedStyle(el)
+    const layers: Array<{ r: number; g: number; b: number; a: number }> = []
+    let node: Element | null = pseudo ? el : el.parentElement
+    while (node) {
+      const background = parseColor(getComputedStyle(node).backgroundColor)
+      if (background.a > 0) {
+        layers.push(background)
+        if (background.a >= 1) break
+      }
+      node = node.parentElement
+    }
+    if (layers.length === 0) {
+      layers.push({ r: 12, g: 14, b: 20, a: 1 })
+    }
+
+    let composite = layers[layers.length - 1]
+    for (let i = layers.length - 2; i >= 0; i--) {
+      const top = layers[i]
+      composite = {
+        r: top.r * top.a + composite.r * (1 - top.a),
+        g: top.g * top.a + composite.g * (1 - top.a),
+        b: top.b * top.a + composite.b * (1 - top.a),
+        a: 1
+      }
+    }
+
+    return {
+      color: style.color,
+      background: `rgb(${Math.round(composite.r)}, ${Math.round(composite.g)}, ${Math.round(composite.b)})`
+    }
+  }, pseudoElement)
+
+  expect(
+    contrastRatio(info.color, info.background),
+    `contraste de texto ${info.color} sobre ${info.background}`
+  ).toBeGreaterThanOrEqual(minimum)
 }
 
 async function expectDishFormStructure(page: Page, title: string): Promise<void> {
@@ -274,5 +325,88 @@ test.describe('Formulario de platos accesible', () => {
     for (const control of controls) {
       await expectMinimumTargetSize(control.first())
     }
+  })
+
+  test('validación en cliente accesible al enviar y añadir ingredientes', async ({ page }) => {
+    await openNewDishForm(page)
+
+    let postRequests = 0
+    page.on('request', request => {
+      if (
+        request.method() === 'POST' &&
+        request.url().includes('/api/v1/restaurants/rest-1/dishes')
+      ) {
+        postRequests++
+      }
+    })
+
+    const save = page.getByRole('button', { name: 'Guardar' })
+    await tabTo(page, save, 40)
+    await expect(save).toBeFocused()
+    await pressEnter(page)
+
+    const summary = page.getByRole('alert')
+    await expect(summary).toBeVisible()
+    await expect(summary).toBeFocused()
+
+    await expect(page.locator('#dish-name')).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.locator('#dish-price')).toHaveAttribute('aria-invalid', 'true')
+
+    const nameDescribedBy = await page.locator('#dish-name').getAttribute('aria-describedby')
+    expect(nameDescribedBy).toBeTruthy()
+    await expect(page.locator(`#${nameDescribedBy}`)).toHaveText(
+      'El nombre del plato es obligatorio'
+    )
+
+    const priceDescribedBy = await page.locator('#dish-price').getAttribute('aria-describedby')
+    expect(priceDescribedBy).toBeTruthy()
+    await expect(page.locator(`#${priceDescribedBy}`)).toHaveText(
+      'El precio debe ser mayor que 0'
+    )
+
+    const nameLink = summary.getByRole('link', { name: 'El nombre del plato es obligatorio' })
+    const priceLink = summary.getByRole('link', { name: 'El precio debe ser mayor que 0' })
+    await expect(nameLink).toHaveAttribute('href', '#dish-name')
+    await expect(priceLink).toHaveAttribute('href', '#dish-price')
+
+    await pressTab(page)
+    await expect(nameLink).toBeFocused()
+    await pressEnter(page)
+    await expect(page.locator('#dish-name')).toBeFocused()
+
+    expect(postRequests).toBe(0)
+
+    const addButton = page.getByRole('button', { name: 'Añadir ingrediente' })
+    const ingredientSelect = page.getByLabel('Ingrediente', { exact: true })
+    const quantity = page.getByLabel('Cantidad')
+
+    await tabTo(page, addButton, 15)
+    await expect(addButton).toBeFocused()
+    await pressEnter(page)
+    await expect(page.locator('#ingredient-error')).toHaveText('Selecciona un ingrediente.')
+    await expect(page.locator('.ingredient-chip')).toHaveCount(0)
+
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Shift+Tab')
+    await expect(ingredientSelect).toBeFocused()
+    await selectOptionByKeyboard(page, ingredientSelect, 'Tomate')
+    await pressTab(page)
+    await expect(quantity).toBeFocused()
+    await clearAndType(page, '0')
+    await pressTab(page)
+    await expect(addButton).toBeFocused()
+    await pressEnter(page)
+
+    await expect(page.locator('#ingredient-error')).toHaveText(
+      'La cantidad debe ser mayor que 0.'
+    )
+    await expect(page.locator('#ingredient-qty')).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.locator('.ingredient-chip')).toHaveCount(0)
+
+    await expectTextContrast(page.locator('label[for="dish-name"]'))
+    await expectTextContrast(page.locator('label[for="dish-price"]'))
+    await expectTextContrast(page.locator('#dish-name'), '::placeholder')
+    await expectTextContrast(page.locator('#dish-name-error'))
+    await expectTextContrast(page.locator('.error-summary'))
   })
 })

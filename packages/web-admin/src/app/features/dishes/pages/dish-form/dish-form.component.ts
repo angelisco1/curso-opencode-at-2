@@ -9,6 +9,16 @@ import { DishService } from '../../services/dish.service'
 import { IngredientStore } from '../../../ingredients/store/ingredient.store'
 import type { CreateDishDto, DishCategory } from '../../models/dish.model'
 
+interface ValidationErrors {
+  name?: string
+  price?: string
+}
+
+interface IngredientError {
+  field: 'ingredient' | 'quantity'
+  message: string
+}
+
 @Component({
   selector: 'app-dish-form',
   standalone: true,
@@ -29,6 +39,8 @@ export class DishFormComponent implements OnInit {
   restaurantId: string = ''
   loading = signal(false)
   error = signal<string | null>(null)
+  validationErrors = signal<ValidationErrors>({})
+  ingredientError = signal<IngredientError | null>(null)
 
   categories: DishCategory[] = ['entrante', 'principal', 'postre', 'bebida']
 
@@ -83,6 +95,8 @@ export class DishFormComponent implements OnInit {
         this.newIngredientId = ''
         this.newIngredientQty = 1
         this.error.set(null)
+        this.validationErrors.set({})
+        this.ingredientError.set(null)
         this.loading.set(false)
 
         if (this.restaurantId) {
@@ -120,13 +134,36 @@ export class DishFormComponent implements OnInit {
   }
 
   addIngredient(): void {
-    if (!this.newIngredientId || this.newIngredientQty <= 0) return
-    const exists = this.form.ingredients.find(i => i.ingredientId === this.newIngredientId)
-    if (exists) return
+    if (!this.newIngredientId) {
+      this.ingredientError.set({
+        field: 'ingredient',
+        message: 'Selecciona un ingrediente.'
+      })
+      return
+    }
 
+    const quantity = Number(this.newIngredientQty)
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+      this.ingredientError.set({
+        field: 'quantity',
+        message: 'La cantidad debe ser mayor que 0.'
+      })
+      return
+    }
+
+    const exists = this.form.ingredients.find(i => i.ingredientId === this.newIngredientId)
+    if (exists) {
+      this.ingredientError.set({
+        field: 'ingredient',
+        message: 'Ese ingrediente ya está añadido.'
+      })
+      return
+    }
+
+    this.ingredientError.set(null)
     this.form.ingredients = [
       ...this.form.ingredients,
-      { ingredientId: this.newIngredientId, quantity: this.newIngredientQty }
+      { ingredientId: this.newIngredientId, quantity }
     ]
     this.newIngredientId = ''
     this.newIngredientQty = 1
@@ -156,9 +193,38 @@ export class DishFormComponent implements OnInit {
     return ingredient ? `${ingredient.name} (${ingredient.unit})` : ingredientId
   }
 
+  focusField(event: Event, fieldId: string): void {
+    event.preventDefault()
+    document.getElementById(fieldId)?.focus()
+  }
+
+  private validateForm(): ValidationErrors {
+    const errors: ValidationErrors = {}
+
+    if (!this.form.name || this.form.name.trim() === '') {
+      errors.name = 'El nombre del plato es obligatorio'
+    }
+
+    const price = Number(this.form.price)
+    if (!Number.isFinite(price) || price <= 0) {
+      errors.price = 'El precio debe ser mayor que 0'
+    }
+
+    return errors
+  }
+
   async onSubmit(): Promise<void> {
     if (this.loading()) return
+
+    const errors = this.validateForm()
+    this.validationErrors.set(errors)
     this.error.set(null)
+
+    if (errors.name || errors.price) {
+      this.focusAfterRender('#error-summary')
+      return
+    }
+
     this.loading.set(true)
     try {
       if (this.isEditing && this.dishId) {

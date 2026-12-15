@@ -13,6 +13,28 @@
   }
 
   <form class="card form-card" novalidate (ngSubmit)="onSubmit()">
+    @if (validationErrors().name || validationErrors().price) {
+      <div id="error-summary" class="error-summary" role="alert" tabindex="-1">
+        <h2 class="error-summary-title">Revisa los errores del formulario</h2>
+        <ul>
+          @if (validationErrors().name) {
+            <li>
+              <a href="#dish-name" (click)="focusField($event, 'dish-name')">
+                {{ validationErrors().name }}
+              </a>
+            </li>
+          }
+          @if (validationErrors().price) {
+            <li>
+              <a href="#dish-price" (click)="focusField($event, 'dish-price')">
+                {{ validationErrors().price }}
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
     <section aria-labelledby="datos-plato-titulo">
       <h2 id="datos-plato-titulo" class="section-title">Datos del plato</h2>
       <div class="form-grid">
@@ -25,7 +47,12 @@
             [(ngModel)]="form.name"
             name="name"
             placeholder="Ensalada César"
+            [attr.aria-invalid]="validationErrors().name ? 'true' : null"
+            [attr.aria-describedby]="validationErrors().name ? 'dish-name-error' : null"
           />
+          @if (validationErrors().name) {
+            <p id="dish-name-error" class="field-error">{{ validationErrors().name }}</p>
+          }
         </div>
 
         <div class="form-group">
@@ -38,7 +65,12 @@
             name="price"
             step="0.01"
             min="0"
+            [attr.aria-invalid]="validationErrors().price ? 'true' : null"
+            [attr.aria-describedby]="validationErrors().price ? 'dish-price-error' : null"
           />
+          @if (validationErrors().price) {
+            <p id="dish-price-error" class="field-error">{{ validationErrors().price }}</p>
+          }
         </div>
 
         <div class="form-group">
@@ -78,7 +110,14 @@
       <div class="add-ingredient-row">
         <div class="form-group ingredient-select-group">
           <label for="ingredient-select">Ingrediente</label>
-          <select id="ingredient-select" class="form-control" [(ngModel)]="newIngredientId" name="newIngredientId">
+          <select
+            id="ingredient-select"
+            class="form-control"
+            [(ngModel)]="newIngredientId"
+            name="newIngredientId"
+            [attr.aria-invalid]="ingredientError()?.field === 'ingredient' ? 'true' : null"
+            [attr.aria-describedby]="ingredientError()?.field === 'ingredient' ? 'ingredient-error' : null"
+          >
             <option value="">Seleccionar ingrediente</option>
             @for (i of ingredientStore.ingredients(); track i.id) {
               <option [value]="i.id">{{ i.name }} ({{ i.unit }})</option>
@@ -96,6 +135,8 @@
             placeholder="Cant."
             min="0"
             step="0.01"
+            [attr.aria-invalid]="ingredientError()?.field === 'quantity' ? 'true' : null"
+            [attr.aria-describedby]="ingredientError()?.field === 'quantity' ? 'ingredient-error' : null"
           />
         </div>
         <button
@@ -108,6 +149,10 @@
           <lucide-icon name="plus" [size]="14" aria-hidden="true"></lucide-icon>
         </button>
       </div>
+
+      @if (ingredientError(); as ingError) {
+        <p id="ingredient-error" class="field-error" role="alert">{{ ingError.message }}</p>
+      }
 
       @if (form.ingredients.length > 0) {
         <div class="ingredient-chips">
