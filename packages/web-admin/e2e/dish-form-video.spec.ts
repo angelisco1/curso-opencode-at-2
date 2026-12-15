@@ -31,8 +31,9 @@ test('flujo completo del formulario de platos solo con teclado (evidencia en ví
   await authenticate(page)
   await openNewDishForm(page)
 
-  const dishName = `Plato Accesible ${Date.now()}`
-  const description = 'Plato de prueba creado únicamente con teclado'
+  const timestamp = Date.now()
+  const dishName = `Plato Accesible ${timestamp}`
+  const description = `Plato de prueba creado únicamente con teclado ${timestamp}`
   const ingredientSelect = page.getByLabel('Ingrediente', { exact: true })
   const quantity = page.getByLabel('Cantidad')
   const addButton = page.getByRole('button', { name: 'Añadir ingrediente' })
