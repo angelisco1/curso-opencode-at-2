@@ -474,4 +474,40 @@ test.describe('Formulario de platos accesible', () => {
     await expect(save).toBeEnabled()
     await expect(save).toHaveAttribute('aria-busy', 'false')
   })
+
+  test('modo edición accesible: modifica y guarda un plato solo con teclado', async ({ page }) => {
+    await openEditDishForm(page, 'Pizza Margarita')
+    await expect(page.getByRole('heading', { level: 1, name: 'Editar plato' })).toBeVisible()
+
+    const name = page.getByLabel('Nombre del plato')
+    const price = page.getByLabel('Precio (€)')
+    const category = page.getByLabel('Categoría')
+    const available = page.getByLabel('Disponible')
+    const description = page.getByLabel('Descripción (opcional)')
+
+    await expect(name).toHaveValue('Pizza Margarita')
+    await expect(price).toHaveValue('12.5')
+    await expect(category.locator('option:checked')).toHaveText('Principal')
+    await expect(available.locator('option:checked')).toHaveText('Sí')
+    await expect(description).toHaveValue(
+      'Pizza clásica con tomate, mozzarella y albahaca'
+    )
+
+    await pressTab(page)
+    await pressEnter(page)
+    await expect(page.getByRole('main')).toBeFocused()
+
+    const updatedDescription = `Descripción accesible ${Date.now()}`
+    await tabTo(page, description, 10)
+    await expect(description).toBeFocused()
+    await clearAndType(page, updatedDescription)
+
+    const save = page.locator('button[type="submit"]')
+    await tabTo(page, save, 20)
+    await expect(save).toBeFocused()
+    await pressEnter(page)
+
+    await expect(page).toHaveURL(/\/restaurants\/rest-1\/dishes$/)
+    await expect(page.getByText(updatedDescription)).toBeVisible()
+  })
 })
