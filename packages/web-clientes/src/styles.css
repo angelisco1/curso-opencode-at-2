@@ -16,6 +16,7 @@
   --green-dark: #16a34a;
   --green-glow: rgba(74, 222, 128, 0.15);
   --red: #ef4444;
+  --red-light: #fca5a5;
   --red-glow: rgba(239, 68, 68, 0.15);
   --yellow: #facc15;
   --radius: 10px;
@@ -55,8 +56,14 @@ button {
   font-family: inherit;
   cursor: pointer;
   border: none;
-  outline: none;
   font-size: inherit;
+}
+
+:focus-visible,
+:focus-visible:focus {
+  outline: 2px solid var(--green-light);
+  outline-offset: 2px;
+  transition: none;
 }
 
 input, select, textarea {
@@ -133,13 +140,19 @@ input, select, textarea {
 }
 
 .form-control:focus {
-  outline: none;
   border-color: var(--border-focus);
   box-shadow: 0 0 0 3px var(--green-glow);
 }
 
+.form-control:focus-visible {
+  outline: 2px solid var(--green-light);
+  outline-offset: 2px;
+  transition: none;
+}
+
 .form-control::placeholder {
-  color: var(--text-muted);
+  color: var(--text-secondary);
+  opacity: 1;
 }
 
 .card {
@@ -221,7 +234,7 @@ table tr:hover td {
 
 .alert-error {
   background: var(--red-glow);
-  color: var(--red);
+  color: var(--red-light);
   padding: 12px 16px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(239, 68, 68, 0.3);
