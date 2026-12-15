@@ -103,21 +103,21 @@ La lista de platos muestra el resultado tras guardar y redirige a `/restaurants/
 - [x] (10 min) Cubrir en `dish-form-a11y.spec.ts` el modo edición accesible: abrir un plato existente (`Pizza Margarita`), comprobar `h1` "Editar plato", valores precargados con labels accesibles, modificar un campo y guardar solo con teclado, y verificar que la lista muestra el cambio.
 - [x] (10 min) Escribir `packages/web-admin/e2e/dish-form-video.spec.ts` con el flujo de vídeo solo con teclado: abrir el formulario nuevo con sesión inyectada, tabular por los campos, rellenar solo el nombre y enviar para mostrar los errores, añadir dos ingredientes y eliminar uno, rellenar todos los campos restantes, guardar el nuevo plato y terminar mostrando el plato guardado en la lista; guardar el vídeo con `video.saveAs('docs/evidencias/dish-form-accesible.webm')` y usar `slowMo` o pausas breves solo en este test para que la secuencia sea legible.
 - [x] (10 min) Ejecutar `npm run test:e2e:video`, `npm run test:e2e`, `npm run build -w @resttek/web-admin` y `npm test`; comprobar que `docs/evidencias/dish-form-accesible.webm` existe, no está vacío y que todos los tests y el build pasan sin errores.
-- [ ] (5 min) Documentar en `packages/web-admin/e2e/README.md` los comandos de instalación/ejecución, credenciales del seed, puertos, comportamiento de `webServer` y ubicación del vídeo generado.
+- [x] (5 min) Documentar en `packages/web-admin/e2e/README.md` los comandos de instalación/ejecución, credenciales del seed, puertos, comportamiento de `webServer` y ubicación del vídeo generado.
 
 ## Criterios de aceptación
 
-- [ ] `npm run build -w @resttek/web-admin` termina sin errores.
-- [ ] `npm test` sigue pasando sin cambios en los tests de la API.
-- [ ] `npm run test:e2e` pasa todos los tests E2E de accesibilidad descritos en el plan.
-- [ ] El formulario de alta y el de edición tienen `h1`, labels asociados por `for`/`id`, secciones con títulos, nombre accesible en enlace de volver y skip link operativo hacia el contenido principal.
-- [ ] Todos los controles del formulario son alcanzables en orden lógico con `Tab`, operables con `Enter`/`Espacio`, y cada control enfocado muestra un indicador visible con outline de al menos 2 px y contraste >= 3:1; los objetivos interactivos miden al menos 24×24 px.
-- [ ] Los textos de etiquetas, placeholders y errores del formulario tienen contraste >= 4.5:1 sobre su fondo.
-- [ ] Enviar el formulario vacío con teclado no llama a la API, enfoca un resumen de errores con `role="alert"` y enlaza cada error con su campo mediante `aria-invalid` y `aria-describedby` usando mensajes en español.
-- [ ] Se pueden añadir dos ingredientes y eliminar uno usando solo teclado, sin perder el foco y con nombres accesibles que identifiquen cada acción.
-- [ ] Un error 400 del servidor se anuncia con `role="alert"`, muestra el mensaje traducido al español, reactiva el botón de guardar y limpia el estado de carga.
-- [ ] El modo edición permite modificar y guardar un plato existente solo con teclado y la lista refleja los cambios.
-- [ ] Existe `docs/evidencias/dish-form-accesible.webm`, generado por `npm run test:e2e:video`, reproducible, no vacío, y muestra en ese orden: navegación por los campos, rellenado de uno y envío para mostrar los errores; añadido de dos ingredientes y eliminado de uno; rellenado de todos los campos, guardado del nuevo plato y visualización final del plato guardado, usando solo el teclado y con el foco visible durante todo el vídeo.
+- [x] `npm run build -w @resttek/web-admin` termina sin errores.
+- [x] `npm test` sigue pasando sin cambios en los tests de la API.
+- [x] `npm run test:e2e` pasa todos los tests E2E de accesibilidad descritos en el plan.
+- [x] El formulario de alta y el de edición tienen `h1`, labels asociados por `for`/`id`, secciones con títulos, nombre accesible en enlace de volver y skip link operativo hacia el contenido principal.
+- [x] Todos los controles del formulario son alcanzables en orden lógico con `Tab`, operables con `Enter`/`Espacio`, y cada control enfocado muestra un indicador visible con outline de al menos 2 px y contraste >= 3:1; los objetivos interactivos miden al menos 24×24 px.
+- [x] Los textos de etiquetas, placeholders y errores del formulario tienen contraste >= 4.5:1 sobre su fondo.
+- [x] Enviar el formulario vacío con teclado no llama a la API, enfoca un resumen de errores con `role="alert"` y enlaza cada error con su campo mediante `aria-invalid` y `aria-describedby` usando mensajes en español.
+- [x] Se pueden añadir dos ingredientes y eliminar uno usando solo teclado, sin perder el foco y con nombres accesibles que identifiquen cada acción.
+- [x] Un error 400 del servidor se anuncia con `role="alert"`, muestra el mensaje traducido al español, reactiva el botón de guardar y limpia el estado de carga.
+- [x] El modo edición permite modificar y guardar un plato existente solo con teclado y la lista refleja los cambios.
+- [x] Existe `docs/evidencias/dish-form-accesible.webm`, generado por `npm run test:e2e:video`, reproducible, no vacío, y muestra en ese orden: navegación por los campos, rellenado de uno y envío para mostrar los errores; añadido de dos ingredientes y eliminado de uno; rellenado de todos los campos, guardado del nuevo plato y visualización final del plato guardado, usando solo el teclado y con el foco visible durante todo el vídeo.
 
 ## Decisiones del agente
 
