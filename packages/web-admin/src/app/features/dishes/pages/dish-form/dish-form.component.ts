@@ -1,8 +1,9 @@
-import { Component, inject, OnInit, signal } from '@angular/core'
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { FormsModule } from '@angular/forms'
-import { ActivatedRoute, Router, RouterLink } from '@angular/router'
+import { ActivatedRoute, Params, Router, RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
-import { firstValueFrom } from 'rxjs'
+import { combineLatest, firstValueFrom, of } from 'rxjs'
 import { DishStore } from '../../store/dish.store'
 import { DishService } from '../../services/dish.service'
 import { IngredientStore } from '../../../ingredients/store/ingredient.store'
@@ -20,6 +21,7 @@ export class DishFormComponent implements OnInit {
   private readonly service = inject(DishService)
   readonly ingredientStore = inject(IngredientStore)
   private readonly route = inject(ActivatedRoute)
+  private readonly destroyRef = inject(DestroyRef)
   private readonly router = inject(Router)
 
   isEditing = false
@@ -61,24 +63,43 @@ export class DishFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.restaurantId = this.route.parent?.snapshot.params['restaurantId'] ?? ''
-    const id = this.route.snapshot.paramMap.get('id')
+    combineLatest([
+      this.route.parent?.params ?? of<Params>({}),
+      this.route.params
+    ])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(([parentParams, params]) => {
+        this.restaurantId = parentParams['restaurantId'] ?? ''
+        this.dishId = params['id'] ?? null
+        this.isEditing = Boolean(this.dishId && this.restaurantId)
+        this.form = {
+          name: '',
+          description: null,
+          price: 0,
+          category: 'principal',
+          available: true,
+          ingredients: []
+        }
+        this.newIngredientId = ''
+        this.newIngredientQty = 1
+        this.error.set(null)
+        this.loading.set(false)
 
-    if (this.restaurantId) {
-      this.ingredientStore.loadByRestaurant(this.restaurantId)
-    }
+        if (this.restaurantId) {
+          this.ingredientStore.loadByRestaurant(this.restaurantId)
+        }
 
-    if (id && this.restaurantId) {
-      this.isEditing = true
-      this.dishId = id
-      this.loadDish()
-    }
+        if (this.isEditing) {
+          this.loadDish(this.restaurantId, this.dishId!)
+        }
+      })
   }
 
-  private async loadDish(): Promise<void> {
+  private async loadDish(restaurantId: string, id: string): Promise<void> {
     this.loading.set(true)
     try {
-      const dish = await firstValueFrom(this.service.getById(this.restaurantId, this.dishId!))
+      const dish = await firstValueFrom(this.service.getById(restaurantId, id))
+      if (this.restaurantId !== restaurantId || this.dishId !== id) return
       this.form = {
         name: dish.name,
         description: dish.description,
@@ -88,9 +109,13 @@ export class DishFormComponent implements OnInit {
         ingredients: [...dish.ingredients]
       }
     } catch {
-      this.error.set('No se pudo cargar el plato.')
+      if (this.restaurantId === restaurantId && this.dishId === id) {
+        this.error.set('No se pudo cargar el plato.')
+      }
     } finally {
-      this.loading.set(false)
+      if (this.restaurantId === restaurantId && this.dishId === id) {
+        this.loading.set(false)
+      }
     }
   }
 

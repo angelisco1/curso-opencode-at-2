@@ -1,4 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core'
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { FormsModule } from '@angular/forms'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { LucideAngularModule } from 'lucide-angular'
@@ -18,6 +19,7 @@ export class RestaurantFormComponent implements OnInit {
   private readonly store = inject(RestaurantStore)
   private readonly service = inject(RestaurantService)
   private readonly route = inject(ActivatedRoute)
+  private readonly destroyRef = inject(DestroyRef)
   private readonly router = inject(Router)
 
   isEditing = false
@@ -40,18 +42,35 @@ export class RestaurantFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id')
-    if (id) {
-      this.isEditing = true
-      this.restaurantId = id
-      this.loadRestaurant(id)
-    }
+    this.route.paramMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(params => {
+        const id = params.get('id')
+        this.isEditing = Boolean(id)
+        this.restaurantId = id
+        this.form = {
+          name: '',
+          address: '',
+          email: '',
+          phone: '',
+          ownerFirstName: '',
+          ownerLastName: '',
+          logoUrl: null
+        }
+        this.error.set(null)
+        this.loading.set(false)
+
+        if (id) {
+          this.loadRestaurant(id)
+        }
+      })
   }
 
   private async loadRestaurant(id: string): Promise<void> {
     this.loading.set(true)
     try {
       const restaurant = await firstValueFrom(this.service.getById(id))
+      if (this.restaurantId !== id) return
       this.form = {
         name: restaurant.name,
         address: restaurant.address,
@@ -62,9 +81,13 @@ export class RestaurantFormComponent implements OnInit {
         logoUrl: restaurant.logoUrl
       }
     } catch {
-      this.error.set('No se pudo cargar el restaurante.')
+      if (this.restaurantId === id) {
+        this.error.set('No se pudo cargar el restaurante.')
+      }
     } finally {
-      this.loading.set(false)
+      if (this.restaurantId === id) {
+        this.loading.set(false)
+      }
     }
   }
 
