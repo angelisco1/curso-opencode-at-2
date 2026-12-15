@@ -45,6 +45,12 @@ export class ShellComponent implements OnInit {
     this.expandedRestaurantId.update(current => current === id ? null : id)
   }
 
+  skipToMain(event: Event): void {
+    event.preventDefault()
+    const main = document.getElementById('contenido-principal')
+    main?.focus()
+  }
+
   private syncExpandedFromUrl(url: string): void {
     const match = url.match(/\/restaurants\/([^/]+)\//)
     if (match) {

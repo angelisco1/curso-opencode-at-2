@@ -42,7 +42,7 @@ textarea.form-control {
   border-top: 1px solid var(--border-color);
 }
 
-.ingredients-section h3 {
+.section-title {
   font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
@@ -75,6 +75,8 @@ textarea.form-control {
   border-radius: 50%;
   transition: all var(--transition);
   display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .chip-remove:hover {
@@ -88,8 +90,12 @@ textarea.form-control {
   align-items: flex-end;
 }
 
-.add-ingredient-row select {
+.ingredient-select-group {
   flex: 1;
+}
+
+.add-ingredient-btn {
+  min-height: 40px;
 }
 
 .qty-input {
@@ -113,23 +119,8 @@ select.form-control {
   padding-right: 32px;
 }
 
-.fake-title {
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.fake-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-.fake-subtitle {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 14px;
+.page-title {
+  margin: 0;
 }
 
 .btn, .chip-remove {

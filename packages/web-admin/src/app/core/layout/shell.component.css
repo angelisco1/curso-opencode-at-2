@@ -1,3 +1,23 @@
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 10px 16px;
+  background: var(--green-medium);
+  color: #0c0e14;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  transform: translateY(-200%);
+  transition: transform var(--transition);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid var(--green-light);
+  outline-offset: 2px;
+}
+
 .shell {
   display: flex;
   height: 100vh;

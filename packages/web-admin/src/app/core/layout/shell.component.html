@@ -1,3 +1,5 @@
+<a class="skip-link" href="#contenido-principal" (click)="skipToMain($event)">Saltar al contenido principal</a>
+
 <div class="shell">
   <aside class="sidebar">
     <div class="sidebar-brand">
@@ -78,7 +80,7 @@
     </div>
   </aside>
 
-  <main class="main-content">
+  <main id="contenido-principal" tabindex="-1" class="main-content">
     <router-outlet />
   </main>
 </div>
