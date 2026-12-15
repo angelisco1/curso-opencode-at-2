@@ -75,24 +75,6 @@
     <section class="ingredients-section" aria-labelledby="ingredientes-titulo">
       <h2 id="ingredientes-titulo" class="section-title">Ingredientes del plato</h2>
 
-      @if (form.ingredients.length > 0) {
-        <div class="ingredient-chips">
-          @for (ing of form.ingredients; track ing.ingredientId) {
-            <div class="ingredient-chip">
-              <span>{{ getIngredientName(ing.ingredientId) }} — {{ ing.quantity }}</span>
-              <button
-                type="button"
-                class="chip-remove"
-                [attr.aria-label]="'Eliminar ' + getIngredientName(ing.ingredientId)"
-                (click)="removeIngredient(ing.ingredientId)"
-              >
-                <lucide-icon name="trash-2" [size]="12" aria-hidden="true"></lucide-icon>
-              </button>
-            </div>
-          }
-        </div>
-      }
-
       <div class="add-ingredient-row">
         <div class="form-group ingredient-select-group">
           <label for="ingredient-select">Ingrediente</label>
@@ -117,6 +99,7 @@
           />
         </div>
         <button
+          id="add-ingredient-btn"
           type="button"
           class="btn btn-secondary btn-sm add-ingredient-btn"
           aria-label="Añadir ingrediente"
@@ -125,11 +108,34 @@
           <lucide-icon name="plus" [size]="14" aria-hidden="true"></lucide-icon>
         </button>
       </div>
+
+      @if (form.ingredients.length > 0) {
+        <div class="ingredient-chips">
+          @for (ing of form.ingredients; track ing.ingredientId) {
+            <div class="ingredient-chip">
+              <span>{{ getIngredientName(ing.ingredientId) }} — {{ ing.quantity }}</span>
+              <button
+                type="button"
+                class="chip-remove"
+                [attr.aria-label]="'Eliminar ' + getIngredientName(ing.ingredientId)"
+                (click)="removeIngredient(ing.ingredientId)"
+              >
+                <lucide-icon name="trash-2" [size]="12" aria-hidden="true"></lucide-icon>
+              </button>
+            </div>
+          }
+        </div>
+      }
     </section>
 
     <div class="form-actions">
       <a [routerLink]="listUrl" class="btn btn-secondary">Cancelar</a>
-      <button type="submit" class="btn btn-primary">
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="loading()"
+        [attr.aria-busy]="loading() ? 'true' : 'false'"
+      >
         @if (loading()) {
           Guardando...
         } @else {

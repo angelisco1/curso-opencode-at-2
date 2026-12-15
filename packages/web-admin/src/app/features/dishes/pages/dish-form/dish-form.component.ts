@@ -130,10 +130,25 @@ export class DishFormComponent implements OnInit {
     ]
     this.newIngredientId = ''
     this.newIngredientQty = 1
+    this.focusAfterRender('#ingredient-select')
   }
 
   removeIngredient(ingredientId: string): void {
     this.form.ingredients = this.form.ingredients.filter(i => i.ingredientId !== ingredientId)
+    setTimeout(() => {
+      const removeButtons = document.querySelectorAll<HTMLElement>('.chip-remove')
+      if (removeButtons.length > 0) {
+        removeButtons[0].focus()
+      } else {
+        document.getElementById('ingredient-select')?.focus()
+      }
+    }, 0)
+  }
+
+  private focusAfterRender(selector: string): void {
+    setTimeout(() => {
+      document.querySelector<HTMLElement>(selector)?.focus()
+    }, 0)
   }
 
   getIngredientName(ingredientId: string): string {
@@ -142,6 +157,7 @@ export class DishFormComponent implements OnInit {
   }
 
   async onSubmit(): Promise<void> {
+    if (this.loading()) return
     this.error.set(null)
     this.loading.set(true)
     try {
