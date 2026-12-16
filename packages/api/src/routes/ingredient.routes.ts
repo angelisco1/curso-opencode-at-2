@@ -11,7 +11,7 @@ const ingredientController = new IngredientController(ingredientService)
 
 const router = Router({ mergeParams: true })
 
-router.post('/', authenticate, authorize(['admin']), ingredientController.create)
+router.post('/', authenticate, authorize(['admin', 'camarero']), ingredientController.create)
 router.get('/', authenticate, authorize(['admin', 'manager', 'cocinero']), ingredientController.getAll)
 router.get('/:id', authenticate, authorize(['admin', 'manager', 'cocinero']), ingredientController.getById)
 router.put('/:id', authenticate, authorize(['admin']), ingredientController.update)
