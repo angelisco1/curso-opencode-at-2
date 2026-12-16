@@ -23,7 +23,7 @@ export class SqliteEmployeeRepository implements IEmployeeRepository {
         return this.mapToDomain(row)
     }
 
-    async findAll(limit: number = 10, offset: number = 0, role?: string): Promise<Employee[]> {
+    async findAll(limit = 10, offset = 0, role?: string): Promise<Employee[]> {
         let query = 'SELECT id, first_name as firstName, last_name as lastName, email, password_hash as passwordHash, role, restaurant_id as restaurantId FROM employees'
         const params: any[] = []
 

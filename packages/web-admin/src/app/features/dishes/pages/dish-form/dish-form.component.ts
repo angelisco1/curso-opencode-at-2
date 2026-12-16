@@ -36,7 +36,7 @@ export class DishFormComponent implements OnInit {
 
   isEditing = false
   dishId: string | null = null
-  restaurantId: string = ''
+  restaurantId = ''
   loading = signal(false)
   error = signal<string | null>(null)
   validationErrors = signal<ValidationErrors>({})

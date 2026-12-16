@@ -33,7 +33,7 @@ export class CartStore {
     this._items().reduce((count, item) => count + item.quantity, 0)
   )
 
-  addItem(dish: Dish, quantity: number = 1, notes: string = ''): void {
+  addItem(dish: Dish, quantity = 1, notes = ''): void {
     if (this._restaurantId() && this._restaurantId() !== dish.restaurantId) {
       this._items.set([])
     }

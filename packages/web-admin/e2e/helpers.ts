@@ -65,7 +65,7 @@ export async function openEditDishForm(page: Page, name: string): Promise<string
     throw new Error(`No se pudieron consultar los platos (${response.status()})`)
   }
 
-  const dishes = (await response.json()) as Array<{ id: string; name: string }>
+  const dishes = (await response.json()) as { id: string; name: string }[]
   const dish = dishes.find(d => d.name === name)
   if (!dish) {
     throw new Error(`No se encontró el plato "${name}" en el seed`)

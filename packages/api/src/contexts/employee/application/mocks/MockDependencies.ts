@@ -3,7 +3,7 @@ import type { IAuthService } from '@employee/domain/IAuthService.js'
 import type { Employee } from '@employee/domain/Employee.js'
 
 export class MockEmployeeRepository implements IEmployeeRepository {
-    private employees: Map<string, Employee> = new Map()
+    private employees = new Map<string, Employee>()
 
     async findById(id: string): Promise<Employee | null> {
         return this.employees.get(id) || null
@@ -18,7 +18,7 @@ export class MockEmployeeRepository implements IEmployeeRepository {
         return null
     }
 
-    async findAll(limit: number = 10, offset: number = 0, role?: string): Promise<Employee[]> {
+    async findAll(limit = 10, offset = 0, role?: string): Promise<Employee[]> {
         let allEmployees = Array.from(this.employees.values())
         if (role) {
             allEmployees = allEmployees.filter(emp => emp.role === role)

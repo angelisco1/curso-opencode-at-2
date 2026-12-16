@@ -1,3 +1,5 @@
+<!-- plan-feature:plan -->
+
 # <Título breve de la tarea>
 
 ## Metadatos
@@ -42,9 +44,17 @@
 
 ### Comandos de verificación
 
-- `<comando>`: <Qué valida>
+- `<comando>`: <Qué valida y a qué aplicación afecta>
+
+## Reparto por aplicación
+
+| Grupo | Aplicación | Tareas | Depende de | Verificación | Paralelizable |
+| --- | --- | --- | --- | --- | --- |
+| A | `<packages/app o común>` | <tareas 1-4> | — | `<comando>` | sí |
 
 ## Tareas
+
+### Grupo A — <Aplicación> (`<ruta>`)
 
 - [ ] <Tarea atómica de 5-10 min, con verbo en infinitivo y ruta de archivo>
 - [ ] <...>

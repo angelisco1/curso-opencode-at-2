@@ -2,7 +2,7 @@ import type { RestaurantRepository } from '@repositories/restaurant.repository.j
 import type { Restaurant } from '@models/restaurant.model.js'
 
 export class MockRestaurantRepository implements RestaurantRepository {
-    private restaurants: Map<string, Restaurant> = new Map()
+    private restaurants = new Map<string, Restaurant>()
 
     async findById(id: string): Promise<Restaurant | null> {
         return this.restaurants.get(id) || null
