@@ -49,6 +49,12 @@ import { OrderService } from '../../core/services/order.service';
 
           <aside class="order-summary card">
             <h3>Resumen</h3>
+            @if (cartStore.table(); as table) {
+              <div class="summary-row selected-table">
+                <span>Mesa seleccionada</span>
+                <strong>M{{ table.number }}</strong>
+              </div>
+            }
             <div class="summary-row">
               <span>Items ({{ cartStore.itemCount() }})</span>
               <span>{{ cartStore.total() | number: '1.2-2' }} €</span>
