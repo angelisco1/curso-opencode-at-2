@@ -1,0 +1,121 @@
+.header-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+:focus-visible,
+:focus-visible:focus {
+  outline: 2px solid var(--green-light);
+  outline-offset: 2px;
+  transition: none;
+}
+
+.back-link {
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition);
+}
+
+.back-link:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.form-card {
+  max-width: 700px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.form-full {
+  grid-column: 1 / -1;
+}
+
+textarea.form-control {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+}
+
+.form-actions .btn {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+.field-error {
+  color: var(--red-light);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.error-summary {
+  background: var(--red-glow);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  color: var(--red-light);
+}
+
+.error-summary-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--red-light);
+  margin-bottom: 8px;
+}
+
+.error-summary ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.error-summary li {
+  margin-top: 4px;
+}
+
+.error-summary a {
+  color: var(--red-light);
+  text-decoration: underline;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
+}
+
+select.form-control {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b92a8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+}
+
+.page-title {
+  margin: 0;
+}
+
+.btn {
+  cursor: pointer;
+}

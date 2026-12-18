@@ -1,0 +1,148 @@
+<div class="fade-in">
+  <div class="page-header">
+    <div class="header-back">
+      <a [routerLink]="listUrl" class="back-link" aria-label="Volver a la lista de mesas">
+        <lucide-icon name="chevron-left" [size]="18" aria-hidden="true"></lucide-icon>
+      </a>
+      <h1 class="page-title">{{ pageTitle }}</h1>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div
+      id="server-error"
+      class="alert-error"
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+      tabindex="-1"
+    >
+      {{ error() }}
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="spinner"></div>
+  } @else {
+    <form class="card form-card" novalidate (ngSubmit)="onSubmit()">
+      @if (validationErrors().number || validationErrors().capacity || validationErrors().status) {
+        <div id="error-summary" class="error-summary" role="alert" tabindex="-1">
+          <h2 class="error-summary-title">Revisa los errores del formulario</h2>
+          <ul>
+            @if (validationErrors().number) {
+              <li>
+                <a href="#table-number" (click)="focusField($event, 'table-number')">
+                  {{ validationErrors().number }}
+                </a>
+              </li>
+            }
+            @if (validationErrors().capacity) {
+              <li>
+                <a href="#table-capacity" (click)="focusField($event, 'table-capacity')">
+                  {{ validationErrors().capacity }}
+                </a>
+              </li>
+            }
+            @if (validationErrors().status) {
+              <li>
+                <a href="#table-status" (click)="focusField($event, 'table-status')">
+                  {{ validationErrors().status }}
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <section aria-labelledby="datos-mesa-titulo">
+        <h2 id="datos-mesa-titulo" class="section-title">Datos de la mesa</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="table-number">Número de mesa</label>
+            <input
+              id="table-number"
+              type="number"
+              class="form-control"
+              [(ngModel)]="form.number"
+              name="number"
+              min="1"
+              step="1"
+              placeholder="1"
+              [attr.aria-invalid]="validationErrors().number ? 'true' : null"
+              [attr.aria-describedby]="validationErrors().number ? 'table-number-error' : null"
+            />
+            @if (validationErrors().number) {
+              <p id="table-number-error" class="field-error">{{ validationErrors().number }}</p>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="table-capacity">Capacidad (personas)</label>
+            <input
+              id="table-capacity"
+              type="number"
+              class="form-control"
+              [(ngModel)]="form.capacity"
+              name="capacity"
+              min="1"
+              step="1"
+              placeholder="4"
+              [attr.aria-invalid]="validationErrors().capacity ? 'true' : null"
+              [attr.aria-describedby]="validationErrors().capacity ? 'table-capacity-error' : null"
+            />
+            @if (validationErrors().capacity) {
+              <p id="table-capacity-error" class="field-error">{{ validationErrors().capacity }}</p>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="table-status">Estado</label>
+            <select
+              id="table-status"
+              class="form-control"
+              [(ngModel)]="form.status"
+              name="status"
+              [attr.aria-invalid]="validationErrors().status ? 'true' : null"
+              [attr.aria-describedby]="validationErrors().status ? 'table-status-error' : null"
+            >
+              @for (s of statuses; track s) {
+                <option [value]="s">{{ getStatusLabel(s) }}</option>
+              }
+            </select>
+            @if (validationErrors().status) {
+              <p id="table-status-error" class="field-error">{{ validationErrors().status }}</p>
+            }
+          </div>
+
+          <div class="form-group form-full">
+            <label for="table-description">Descripción (opcional)</label>
+            <textarea
+              id="table-description"
+              class="form-control"
+              [(ngModel)]="form.description"
+              name="description"
+              rows="3"
+              placeholder="Mesa junto a la ventana"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <a [routerLink]="listUrl" class="btn btn-secondary">Cancelar</a>
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="loading()"
+          [attr.aria-busy]="loading() ? 'true' : 'false'"
+        >
+          @if (loading()) {
+            Guardando...
+          } @else {
+            Guardar
+          }
+        </button>
+      </div>
+    </form>
+  }
+</div>
