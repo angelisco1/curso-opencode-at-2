@@ -754,7 +754,7 @@ export class TableSelectionComponent implements OnInit {
     () => this.tables().filter((table) => table.status === 'libre').length,
   );
 
-  partySize = 2;
+  partySize = 1;
 
   ngOnInit(): void {
     this.restaurantId = this.route.snapshot.paramMap.get('id') ?? '';
@@ -767,6 +767,7 @@ export class TableSelectionComponent implements OnInit {
       next: (restaurant) => this.restaurant.set(restaurant),
       error: () => this.error.set('No se pudo cargar la información del restaurante.'),
     });
+    this.searchTables();
   }
 
   searchTables(): void {
