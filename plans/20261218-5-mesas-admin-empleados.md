@@ -102,35 +102,35 @@ La forma JSON de una mesa es `{ id, restaurantId, number, description, capacity,
 
 ### Grupo A — Web Admin (`packages/web-admin`)
 
-- [ ] **1.** Crear `packages/web-admin/src/app/features/tables/models/table.model.ts` con `TableStatus`, `Table`, `CreateTableDto` y `UpdateTableDto`, y `packages/web-admin/src/app/features/tables/services/table.service.ts` con `getAll`, `getById`, `create`, `update` y `delete` usando `environment.apiUrl`.
-- [ ] **2.** Crear `packages/web-admin/src/app/features/tables/store/table.store.ts` con signals `tables`, `loading` y `error`, y métodos `loadByRestaurant`, `create`, `update` y `delete` siguiendo el patrón de `DishStore`.
-- [ ] **3.** Crear `packages/web-admin/src/app/features/tables/tables.routes.ts` y la página `packages/web-admin/src/app/features/tables/pages/table-list/table-list.component.{ts,html,css}` con listado de mesas (número, descripción, capacidad, estado y acciones), estados de carga/error/vacío, confirmación antes de borrar y estilos coherentes con platos e ingredientes.
-- [ ] **4.** Crear la página `packages/web-admin/src/app/features/tables/pages/table-form/table-form.component.{ts,html,css}` con formulario de alta y edición (número, capacidad, descripción y estado), carga de la mesa al editar, validación local, traducción al español de los errores de la API y estilos.
-- [ ] **5.** Integrar la feature en `packages/web-admin/src/app/app.routes.ts` (ruta `tables` anidada bajo `restaurants/:restaurantId`), en `packages/web-admin/src/app/core/layout/shell.component.html` (enlace `Mesas`), en `packages/web-admin/src/app/features/restaurants/pages/restaurant-dashboard/restaurant-dashboard.component.html` (tarjeta `Mesas`) y en `packages/web-admin/src/app/app.config.ts` (icono `Armchair`).
+- [x] **1.** Crear `packages/web-admin/src/app/features/tables/models/table.model.ts` con `TableStatus`, `Table`, `CreateTableDto` y `UpdateTableDto`, y `packages/web-admin/src/app/features/tables/services/table.service.ts` con `getAll`, `getById`, `create`, `update` y `delete` usando `environment.apiUrl`.
+- [x] **2.** Crear `packages/web-admin/src/app/features/tables/store/table.store.ts` con signals `tables`, `loading` y `error`, y métodos `loadByRestaurant`, `create`, `update` y `delete` siguiendo el patrón de `DishStore`.
+- [x] **3.** Crear `packages/web-admin/src/app/features/tables/tables.routes.ts` y la página `packages/web-admin/src/app/features/tables/pages/table-list/table-list.component.{ts,html,css}` con listado de mesas (número, descripción, capacidad, estado y acciones), estados de carga/error/vacío, confirmación antes de borrar y estilos coherentes con platos e ingredientes.
+- [x] **4.** Crear la página `packages/web-admin/src/app/features/tables/pages/table-form/table-form.component.{ts,html,css}` con formulario de alta y edición (número, capacidad, descripción y estado), carga de la mesa al editar, validación local, traducción al español de los errores de la API y estilos.
+- [x] **5.** Integrar la feature en `packages/web-admin/src/app/app.routes.ts` (ruta `tables` anidada bajo `restaurants/:restaurantId`), en `packages/web-admin/src/app/core/layout/shell.component.html` (enlace `Mesas`), en `packages/web-admin/src/app/features/restaurants/pages/restaurant-dashboard/restaurant-dashboard.component.html` (tarjeta `Mesas`) y en `packages/web-admin/src/app/app.config.ts` (icono `Armchair`).
 
 ### Grupo B — Web Empleados (`packages/web-empleados`)
 
-- [ ] **6.** Crear `packages/web-empleados/src/app/features/tables/models/table.model.ts` con `TableStatus` y `Table`, y `packages/web-empleados/src/app/features/tables/services/table.service.ts` con `getAll(restaurantId)` y `updateStatus(restaurantId, id, status)` usando `environment.apiUrl`.
-- [ ] **7.** Crear `packages/web-empleados/src/app/features/tables/store/table.store.ts` con signals `tables`, `loading` y `error`, métodos `loadByRestaurant` y `updateStatus` que actualicen la mesa en memoria, y polling cada 30 s con `startPolling(restaurantId)` / `stopPolling()`.
-- [ ] **8.** Crear `packages/web-empleados/src/app/features/tables/pages/tables/tables.component.{ts,html,css}` con listado de mesas (número, descripción, capacidad y estado), selector para cambiar entre `libre`, `ocupada` y `reservada`, estados de carga/error/vacío, bloqueo del control mientras se guarda y estilos coherentes con la app.
-- [ ] **9.** Ampliar la página de mesas para mostrar en las mesas `ocupada` los pedidos activos de `OrderStore` asociados por `tableId`, con el estado de cada ítem (`pendiente`, `preparando`, `listo`, `entregado`), polling de pedidos y mensaje cuando la mesa ocupada no tiene pedidos activos.
-- [ ] **10.** Registrar la ruta `/mesas` en `packages/web-empleados/src/app/app.routes.ts` y añadir el enlace `Mesas` en `packages/web-empleados/src/app/core/layout/shell.component.{ts,html}` visible para `cocinero`, `camarero` y `manager` usando el icono `armchair` ya registrado.
+- [x] **6.** Crear `packages/web-empleados/src/app/features/tables/models/table.model.ts` con `TableStatus` y `Table`, y `packages/web-empleados/src/app/features/tables/services/table.service.ts` con `getAll(restaurantId)` y `updateStatus(restaurantId, id, status)` usando `environment.apiUrl`.
+- [x] **7.** Crear `packages/web-empleados/src/app/features/tables/store/table.store.ts` con signals `tables`, `loading` y `error`, métodos `loadByRestaurant` y `updateStatus` que actualicen la mesa en memoria, y polling cada 30 s con `startPolling(restaurantId)` / `stopPolling()`.
+- [x] **8.** Crear `packages/web-empleados/src/app/features/tables/pages/tables/tables.component.{ts,html,css}` con listado de mesas (número, descripción, capacidad y estado), selector para cambiar entre `libre`, `ocupada` y `reservada`, estados de carga/error/vacío, bloqueo del control mientras se guarda y estilos coherentes con la app.
+- [x] **9.** Ampliar la página de mesas para mostrar en las mesas `ocupada` los pedidos activos de `OrderStore` asociados por `tableId`, con el estado de cada ítem (`pendiente`, `preparando`, `listo`, `entregado`), polling de pedidos y mensaje cuando la mesa ocupada no tiene pedidos activos.
+- [x] **10.** Registrar la ruta `/mesas` en `packages/web-empleados/src/app/app.routes.ts` y añadir el enlace `Mesas` en `packages/web-empleados/src/app/core/layout/shell.component.{ts,html}` visible para `cocinero`, `camarero` y `manager` usando el icono `armchair` ya registrado.
 
 ### Grupo C — Documentación (`docs/`, `README.md`)
 
-- [ ] **11.** Actualizar `docs/arquitectura/arquitectura-frontend.md` para documentar la feature `tables` de `web-admin` (CRUD y accesos) y la vista `/mesas` de `web-empleados` (roles, cambio de estado, polling y pedidos de mesas ocupadas).
-- [ ] **12.** Actualizar `README.md` en los recorridos de administrador y empleado para incluir la gestión de mesas en `web-admin` y la consulta/cambio de estado y pedidos de mesas ocupadas en `web-empleados`.
+- [x] **11.** Actualizar `docs/arquitectura/arquitectura-frontend.md` para documentar la feature `tables` de `web-admin` (CRUD y accesos) y la vista `/mesas` de `web-empleados` (roles, cambio de estado, polling y pedidos de mesas ocupadas).
+- [x] **12.** Actualizar `README.md` en los recorridos de administrador y empleado para incluir la gestión de mesas en `web-admin` y la consulta/cambio de estado y pedidos de mesas ocupadas en `web-empleados`.
 
 ## Criterios de aceptación
 
-- [ ] `npm run build -w @resttek/web-admin` termina sin errores.
-- [ ] `npm run build -w @resttek/web-empleados` termina sin errores.
-- [ ] `npm test` pasa sin regresiones.
-- [ ] Con sesión de administrador, `/restaurants/rest-1/tables` muestra las mesas del seed y permite crear, editar, cambiar estado y borrar mesas; un número duplicado muestra el error de la API (409) y los campos inválidos muestran error de validación.
-- [ ] El administrador ve el acceso `Mesas` en el sidebar del restaurante y en la tarjeta del dashboard del restaurante.
-- [ ] Con sesión de `camarero`, `manager` o `cocinero`, `/mesas` muestra todas las mesas de su restaurante con su estado y permite cambiarlo a `libre`, `ocupada` o `reservada` mediante el endpoint `PATCH .../tables/:id/status`, persistiendo el cambio al recargar.
-- [ ] En `/mesas`, cada mesa `ocupada` muestra sus pedidos activos con el estado de cada ítem; si no hay pedidos activos, lo indica.
-- [ ] `docs/arquitectura/arquitectura-frontend.md` y `README.md` describen la gestión de mesas en `web-admin` y la vista de mesas y pedidos en `web-empleados`.
+- [x] `npm run build -w @resttek/web-admin` termina sin errores.
+- [x] `npm run build -w @resttek/web-empleados` termina sin errores.
+- [x] `npm test` pasa sin regresiones.
+- [x] Con sesión de administrador, `/restaurants/rest-1/tables` muestra las mesas del seed y permite crear, editar, cambiar estado y borrar mesas; un número duplicado muestra el error de la API (409) y los campos inválidos muestran error de validación.
+- [x] El administrador ve el acceso `Mesas` en el sidebar del restaurante y en la tarjeta del dashboard del restaurante.
+- [x] Con sesión de `camarero`, `manager` o `cocinero`, `/mesas` muestra todas las mesas de su restaurante con su estado y permite cambiarlo a `libre`, `ocupada` o `reservada` mediante el endpoint `PATCH .../tables/:id/status`, persistiendo el cambio al recargar.
+- [x] En `/mesas`, cada mesa `ocupada` muestra sus pedidos activos con el estado de cada ítem; si no hay pedidos activos, lo indica.
+- [x] `docs/arquitectura/arquitectura-frontend.md` y `README.md` describen la gestión de mesas en `web-admin` y la vista de mesas y pedidos en `web-empleados`.
 
 ## Decisiones del agente
 
