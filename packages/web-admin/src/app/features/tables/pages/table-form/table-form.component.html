@@ -21,7 +21,7 @@
     </div>
   }
 
-  @if (loading()) {
+  @if (pageLoading()) {
     <div class="spinner"></div>
   } @else {
     <form class="card form-card" novalidate (ngSubmit)="onSubmit()">

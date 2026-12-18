@@ -36,6 +36,7 @@ export class TableFormComponent implements OnInit {
   tableId: string | null = null
   restaurantId = ''
   loading = signal(false)
+  pageLoading = signal(false)
   error = signal<string | null>(null)
   validationErrors = signal<ValidationErrors>({})
 
@@ -84,6 +85,7 @@ export class TableFormComponent implements OnInit {
         this.error.set(null)
         this.validationErrors.set({})
         this.loading.set(false)
+        this.pageLoading.set(false)
 
         if (this.isEditing) {
           this.loadTable(this.restaurantId, this.tableId!)
@@ -92,7 +94,7 @@ export class TableFormComponent implements OnInit {
   }
 
   private async loadTable(restaurantId: string, id: string): Promise<void> {
-    this.loading.set(true)
+    this.pageLoading.set(true)
     try {
       const table = await firstValueFrom(this.service.getById(restaurantId, id))
       if (this.restaurantId !== restaurantId || this.tableId !== id) return
@@ -108,7 +110,7 @@ export class TableFormComponent implements OnInit {
       }
     } finally {
       if (this.restaurantId === restaurantId && this.tableId === id) {
-        this.loading.set(false)
+        this.pageLoading.set(false)
       }
     }
   }
