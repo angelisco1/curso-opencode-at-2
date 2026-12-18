@@ -29,7 +29,7 @@ npm run build -w @resttek/web-admin   # igual para web-empleados / web-clientes
 
 ## API: lo que hay que saber
 
-- Hay **dos estilos arquitectónicos**. `employee` es hexagonal/DDD (`src/contexts/employee/{domain,application,infrastructure}`); `restaurant`, `dish`, `ingredient` y `order` usan capas transversales (`models/`, `repositories/`, `services/`, `controllers/`, `routes/`). Respeta el estilo del dominio que toques.
+- Hay **dos estilos arquitectónicos**. `employee` es hexagonal/DDD (`src/contexts/employee/{domain,application,infrastructure}`); `restaurant`, `dish`, `ingredient`, `order` y `table` usan capas transversales (`models/`, `repositories/`, `services/`, `controllers/`, `routes/`). Respeta el estilo del dominio que toques.
 - Todo cuelga de `/api/v1` salvo `GET /health`. Los routers anidados bajo `:restaurantId` necesitan `Router({ mergeParams: true })` para leer el parámetro.
 - El paquete es ESM (`"type": "module"`, `module: nodenext`): los imports llevan extensión **`.js`** aunque el fichero sea `.ts`. Los alias (`@config/*`, `@employee/*`, etc.) están en `packages/api/tsconfig.json`; tsx y `vite-tsconfig-paths` los resuelven.
 - Fuera de `employee`, la interfaz de repositorio y su implementación SQLite conviven en el mismo fichero y sin prefijo `I`. Los DTOs se declaran junto al servicio/caso de uso que los consume.
