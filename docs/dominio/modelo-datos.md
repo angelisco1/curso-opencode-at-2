@@ -11,7 +11,9 @@ erDiagram
     restaurants ||--o{ employees : "tiene"
     restaurants ||--o{ ingredients : "tiene"
     restaurants ||--o{ dishes : "tiene"
+    restaurants ||--o{ tables : "tiene"
     restaurants ||--o{ orders : "tiene"
+    tables |o--o{ orders : "referenciada por"
     dishes ||--o{ dish_ingredients : "contiene"
     ingredients ||--o{ dish_ingredients : "usado en"
     orders ||--o{ order_items : "contiene"
@@ -66,6 +68,17 @@ erDiagram
         TEXT dish_id PK_FK
         TEXT ingredient_id PK_FK
         REAL quantity
+    }
+
+    tables {
+        TEXT id PK
+        TEXT restaurant_id FK
+        INTEGER number
+        TEXT description
+        INTEGER capacity
+        TEXT status
+        TEXT created_at
+        TEXT updated_at
     }
 
     orders {
@@ -182,6 +195,29 @@ Relación muchos-a-muchos entre platos e ingredientes.
 
 ---
 
+### `tables`
+
+Mesas de cada restaurante. El número es único dentro del restaurante y la capacidad indica el número máximo de comensales.
+
+| Columna | Tipo | Nullable | Descripción |
+| --- | --- | --- | --- |
+| `id` | TEXT | No | UUID o id fijo de seed, clave primaria |
+| `restaurant_id` | TEXT | No | FK → `restaurants.id` |
+| `number` | INTEGER | No | Número de mesa dentro del restaurante |
+| `description` | TEXT | Sí | Descripción o ubicación de la mesa |
+| `capacity` | INTEGER | No | Capacidad máxima de comensales |
+| `status` | TEXT | No | Estado: libre, ocupada, reservada (default: libre) |
+| `created_at` | TEXT | No | Fecha de creación |
+| `updated_at` | TEXT | No | Fecha de última actualización |
+
+**Restricciones:**
+
+- `UNIQUE(restaurant_id, number)`: no puede haber dos mesas con el mismo número en un restaurante; sí puede repetirse el número en restaurantes distintos.
+- `restaurant_id` es FK a `restaurants.id`.
+- `orders.table_id` puede referenciar `tables.id`, pero se mantiene **sin clave foránea física** por compatibilidad con bases de datos ya existentes. La API valida que la mesa exista, pertenezca al restaurante del pedido y esté `ocupada`.
+
+---
+
 ### `orders`
 
 Pedidos de los clientes.
@@ -190,7 +226,7 @@ Pedidos de los clientes.
 | --- | --- | --- | --- |
 | `id` | TEXT | No | UUID, clave primaria |
 | `restaurant_id` | TEXT | No | FK → `restaurants.id` |
-| `table_id` | TEXT | Sí | Identificador de mesa (opcional) |
+| `table_id` | TEXT | Sí | Referencia lógica a `tables.id` (opcional, sin FK física) |
 | `client_id` | TEXT | Sí | ID del cliente (opcional) |
 | `created_at` | TEXT | No | Fecha de creación |
 
@@ -222,7 +258,9 @@ Líneas de pedido. Cada ítem es un plato con cantidad y estado.
 | Restaurant → Employees | 1:N | Un restaurante tiene muchos empleados |
 | Restaurant → Ingredients | 1:N | Un restaurante tiene muchos ingredientes |
 | Restaurant → Dishes | 1:N | Un restaurante tiene muchos platos |
+| Restaurant → Tables | 1:N | Un restaurante tiene muchas mesas |
 | Restaurant → Orders | 1:N | Un restaurante tiene muchos pedidos |
+| Table → Orders | 1:N | Una mesa puede aparecer en muchos pedidos (`orders.table_id`, referencia lógica sin FK) |
 | Dish ↔ Ingredient | N:M | Un plato usa varios ingredientes (via `dish_ingredients`) |
 | Order → OrderItems | 1:N | Un pedido tiene varios ítems |
 | Dish → OrderItems | 1:N | Un plato puede estar en varios ítems de pedido |

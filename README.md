@@ -43,7 +43,7 @@ La API usa SQLite. Las tablas se crean automáticamente al iniciar el servidor, 
 npm run seed
 ```
 
-Este comando ejecuta el script `packages/api/src/scripts/seed.ts`, que crea restaurantes, empleados, ingredientes, platos y pedidos de ejemplo.
+Este comando ejecuta el script `packages/api/src/scripts/seed.ts`, que crea restaurantes, empleados, ingredientes, platos, mesas y pedidos de ejemplo.
 
 ---
 
@@ -128,10 +128,13 @@ Por ejemplo, para entrar como admin: usuario `admin@resttek.com`, contraseña `a
 
 1. Accede a `http://localhost:4202`
 2. Regístrate con una cuenta nueva o usa las credenciales de cliente
-3. Navega los restaurantes disponibles
-4. Entra en un restaurante → ve la carta
-5. Añade platos al carrito y realiza un pedido
-6. Consulta el estado en **Mis Pedidos**
+3. Navega los restaurantes disponibles en `/restaurants`
+4. Entra en un restaurante (`/restaurants/:id`), indica cuántas personas seréis y busca mesas libres con capacidad suficiente
+5. Selecciona una mesa y pulsa **Continuar a la carta**: la aplicación la ocupa y navega a `/restaurants/:id/menu?tableId=...`
+6. Comprueba la mesa seleccionada, añade platos al carrito y realiza el pedido; la carta y el carrito muestran la mesa, y el pedido envía su `tableId`
+7. Consulta el estado en **Mis Pedidos**
+
+La mesa se guarda en `CartStore` junto con el pedido en curso. Se conserva aunque quites todos los platos, se descarta al cambiar de restaurante y se limpia tras confirmar el pedido. Si recargas la carta, la aplicación recupera la mesa mediante su `tableId`; si falta ese parámetro, vuelve a la selección de mesa.
 
 ### Como Empleado
 
