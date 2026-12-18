@@ -42,7 +42,7 @@ export class OrderController {
 
       const orders = await this.orderService.listActive(restaurantId);
       res.status(200).json(orders);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: "Internal Server Error" });
     }
   }
@@ -56,7 +56,7 @@ export class OrderController {
       }
       const orders = await this.orderService.getByClientId(user.id);
       res.status(200).json(orders);
-    } catch (error) {
+    } catch {
       res.status(500).json({ error: "Internal Server Error" });
     }
   }

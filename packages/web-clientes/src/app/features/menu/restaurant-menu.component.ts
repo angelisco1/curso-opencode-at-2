@@ -309,7 +309,9 @@ export class RestaurantMenuComponent implements OnInit {
   private loadData(restaurantId: string): void {
     this.restaurantService.getById(restaurantId).subscribe({
       next: (restaurant) => this.restaurant.set(restaurant),
-      error: () => {},
+      error: () => {
+        // Sin acción: se mantiene la vista actual.
+      },
     });
     this.dishService.getByRestaurant(restaurantId).subscribe({
       next: (dishes) => {

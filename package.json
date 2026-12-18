@@ -13,9 +13,19 @@
     "test": "npm run test -w @resttek/api",
     "seed": "npm run seed -w @resttek/api",
     "test:e2e": "playwright test",
-    "test:e2e:video": "playwright test packages/web-admin/e2e/dish-form-video.spec.ts"
+    "test:e2e:video": "playwright test packages/web-admin/e2e/dish-form-video.spec.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "npm run lint --workspaces --if-present"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0"
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.8.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.76.0"
   }
 }

@@ -2,7 +2,7 @@ import type { Table } from "@models/table.model.js";
 import type { TableRepository } from "@repositories/table.repository.js";
 
 export class MockTableRepository implements TableRepository {
-  tables: Map<string, Table> = new Map();
+  tables = new Map<string, Table>();
 
   async findById(id: string): Promise<Table | null> {
     return this.tables.get(id) ?? null;

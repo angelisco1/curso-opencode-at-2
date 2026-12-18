@@ -24,7 +24,7 @@ export class IngredientFormComponent implements OnInit {
 
   isEditing = false
   ingredientId: string | null = null
-  restaurantId: string = ''
+  restaurantId = ''
   loading = signal(false)
   error = signal<string | null>(null)
 

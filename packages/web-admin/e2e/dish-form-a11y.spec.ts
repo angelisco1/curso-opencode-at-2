@@ -93,7 +93,7 @@ async function expectTextContrast(
     }
 
     const style = pseudo ? getComputedStyle(el, pseudo) : getComputedStyle(el)
-    const layers: Array<{ r: number; g: number; b: number; a: number }> = []
+    const layers: { r: number; g: number; b: number; a: number }[] = []
     let node: Element | null = pseudo ? el : el.parentElement
     while (node) {
       const background = parseColor(getComputedStyle(node).backgroundColor)

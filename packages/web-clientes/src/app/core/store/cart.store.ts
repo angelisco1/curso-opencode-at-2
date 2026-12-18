@@ -49,7 +49,7 @@ export class CartStore {
     }
   }
 
-  addItem(dish: Dish, quantity: number = 1, notes: string = ''): void {
+  addItem(dish: Dish, quantity = 1, notes = ''): void {
     if (this._restaurantId() && this._restaurantId() !== dish.restaurantId) {
       this._items.set([]);
       this._table.set(null);

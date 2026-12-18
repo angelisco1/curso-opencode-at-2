@@ -1,0 +1,14 @@
+# Dependencias y builds
+node_modules/
+dist/
+out-tsc/
+.angular/
+coverage/
+tmp/
+e2e-results/
+test-results/
+
+# Generados y binarios
+package-lock.json
+*.db
+*.db-journal

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  "formatter": {
+    "prettier": {
+      "extensions": [".ts", ".js"]
+    }
+  },
+
+  // Servidores MCP del proyecto.
+  // Los secretos NO se escriben aquí: se leen de variables de entorno.
+  "mcp": {
+    "servers": {
+      // Context7 por HTTP (Streamable HTTP), autenticado con cabecera de API key.
+      // Requiere: export CONTEXT7_API_KEY="tu_api_key"
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "oauth": false,
+        "headers": {
+          "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
+        }
+      },
+
+      // Servidor oficial de Slack por stdio, autenticado con bot token y team id.
+      // Requiere: export SLACK_BOT_TOKEN="xoxb-..." y export SLACK_TEAM_ID="T..."
+      "slack": {
+        "type": "local",
+        "command": ["npx", "-y", "@modelcontextprotocol/server-slack"],
+        "environment": {
+          "SLACK_BOT_TOKEN": "{env:SLACK_BOT_TOKEN}",
+          "SLACK_TEAM_ID": "{env:SLACK_TEAM_ID}"
+        },
+        // El servidor habla el protocolo clásico (2024-11-05): evita el sondeo
+        // del protocolo 2026-07-28, que solo haría esperar al arrancar.
+        "protocol": "legacy",
+        // La primera ejecución descarga el paquete con npx y puede tardar.
+        "timeout": {
+          "startup": 120000
+        }
+      },
+      "playwright": {
+        "enabled": true,
+        "type": "local",
+        "command": ["npx", "-y", "@playwright/mcp@latest"]
+      }
+    }
+  }
+}

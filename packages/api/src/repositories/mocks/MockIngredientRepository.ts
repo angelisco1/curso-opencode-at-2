@@ -2,7 +2,7 @@ import type { IngredientRepository } from '@repositories/ingredient.repository.j
 import type { Ingredient } from '@models/ingredient.model.js'
 
 export class MockIngredientRepository implements IngredientRepository {
-    private ingredients: Map<string, Ingredient> = new Map()
+    private ingredients = new Map<string, Ingredient>()
 
     async findById(id: string): Promise<Ingredient | null> {
         return this.ingredients.get(id) || null
