@@ -2,6 +2,8 @@ import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { AuthStore } from '@resttek/web-shared';
 import { Table, TableStatus } from '../../models/table.model';
 import { TableStore } from '../../store/table.store';
+import { Order } from '../../../orders/models/order.model';
+import { OrderStore } from '../../../orders/store/order.store';
 
 @Component({
   selector: 'app-tables',
@@ -12,6 +14,7 @@ import { TableStore } from '../../store/table.store';
 export class TablesComponent implements OnInit, OnDestroy {
   private readonly authStore = inject(AuthStore);
   readonly tableStore = inject(TableStore);
+  readonly orderStore = inject(OrderStore);
 
   private restaurantId: string | null = null;
 
@@ -23,11 +26,13 @@ export class TablesComponent implements OnInit, OnDestroy {
     if (restaurantId) {
       this.restaurantId = restaurantId;
       this.tableStore.startPolling(restaurantId);
+      this.orderStore.startPolling(restaurantId);
     }
   }
 
   ngOnDestroy(): void {
     this.tableStore.stopPolling();
+    this.orderStore.stopPolling();
   }
 
   isSaving(id: string): boolean {
@@ -60,5 +65,15 @@ export class TablesComponent implements OnInit, OnDestroy {
 
   getStatusLabel(status: TableStatus): string {
     return status.charAt(0).toUpperCase() + status.slice(1);
+  }
+
+  getOrdersForTable(tableId: string): Order[] {
+    return this.orderStore
+      .orders()
+      .filter(order => order.tableId === tableId);
+  }
+
+  getItemStatusClass(status: string): string {
+    return `badge badge-${status}`;
   }
 }

@@ -10,6 +10,10 @@
   <div class="alert-error">{{ tableStore.error() }}</div>
 }
 
+@if (orderStore.error()) {
+  <div class="alert-error">{{ orderStore.error() }}</div>
+}
+
 @if (!tableStore.loading() || tableStore.tables().length > 0) {
   @if (tableStore.tables().length === 0) {
     <div class="empty-state">
@@ -44,6 +48,32 @@
               }
             </select>
           </div>
+
+          @if (table.status === 'ocupada') {
+            @let orders = getOrdersForTable(table.id);
+            <div class="table-orders">
+              <span class="table-orders-title">Pedidos activos</span>
+              @if (orders.length === 0) {
+                <p class="no-orders">No hay pedidos activos para esta mesa</p>
+              } @else {
+                @for (order of orders; track order.id) {
+                  <div class="table-order">
+                    <div class="table-order-header">
+                      <span class="order-id">Pedido #{{ order.id.substring(0, 8) }}</span>
+                    </div>
+                    <div class="order-items">
+                      @for (item of order.items; track item.id) {
+                        <div class="order-item">
+                          <span class="item-name">{{ item.quantity }}x {{ item.dishName || 'Producto' }}</span>
+                          <span [class]="getItemStatusClass(item.status)">{{ item.status }}</span>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              }
+            </div>
+          }
         </div>
       }
     </div>
