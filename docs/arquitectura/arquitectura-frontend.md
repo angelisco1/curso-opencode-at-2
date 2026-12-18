@@ -52,15 +52,16 @@ src/app/
 ├── app.routes.ts
 ├── core/
 │   ├── layout/            → shell.component.ts
-│   ├── models/            → dish, order, restaurant
-│   ├── services/          → dish, order, restaurant
+│   ├── models/            → dish, order, restaurant, table
+│   ├── services/          → dish, order, restaurant, table
 │   └── store/             → cart.store.ts
 └── features/
     ├── cart/cart.component.ts
     ├── menu/restaurant-menu.component.ts
     ├── orders/my-orders.component.ts
     ├── orders/order-detail.component.ts
-    └── restaurants/restaurant-list.component.ts
+    ├── restaurants/restaurant-list.component.ts
+    └── tables/table-selection.component.ts
 ```
 
 Ninguna de las tres aplicaciones tiene carpeta `shared/` propia: lo compartido vive en `@resttek/web-shared`.
@@ -107,18 +108,46 @@ export class DishStore {
 Caso particular en `web-empleados`:
 
 - `OrderStore` añade **polling cada 30 s** con `startPolling()` / `stopPolling()`, ya que la API no tiene websockets.
+- `TableStore` (feature `tables`) también hace **polling cada 30 s** con `startPolling()` / `stopPolling()` y, tras `PATCH .../tables/:id/status`, sustituye la mesa actualizada en la lista en memoria.
 
 ### `web-clientes`: el patrón Store casi no se usa
 
-En `web-clientes` el patrón Store **no es la norma**: el único store real es `CartStore`, y es puramente local (sin HTTP) — vacía el carrito si añades un plato de otro restaurante, pero no envuelve ninguna llamada a la API.
+En `web-clientes` el patrón Store **no es la norma**: el único store real es `CartStore`, y es puramente local (sin HTTP). Guarda los platos del pedido y la mesa seleccionada; no envuelve ninguna llamada a la API.
 
-Para todo lo demás (restaurantes, carta/platos, confirmación y consulta de pedidos) los componentes de `features/` inyectan el `*Service` correspondiente directamente y llaman a sus métodos con `.subscribe({ next, error })`, sin pasar por ningún store ni por `firstValueFrom`:
+Para todo lo demás (restaurantes, mesas, carta/platos, confirmación y consulta de pedidos) los componentes de `features/` inyectan el `*Service` correspondiente directamente y llaman a sus métodos con `.subscribe({ next, error })`, sin pasar por ningún store ni por `firstValueFrom`:
 
 - `restaurant-list.component.ts` → `RestaurantService.getAll()`
-- `restaurant-menu.component.ts` → `RestaurantService.getById()` y `DishService.getByRestaurant()`
-- `cart.component.ts` (`confirmOrder()`) → `OrderService.createOrder()`
+- `table-selection.component.ts` → `RestaurantService.getById()`, `TableService.getAvailable()` y `TableService.occupy()`
+- `restaurant-menu.component.ts` → `RestaurantService.getById()`, `TableService.getById()` y `DishService.getByRestaurant()`
+- `cart.component.ts` (`confirmOrder()`) → `OrderService.createOrder()`, incluyendo el `tableId` de la mesa guardada
 - `my-orders.component.ts` → `OrderService.getMyOrders()`, con **polling cada 10 s** mediante `setInterval`/`clearInterval` en el propio componente
 - `order-detail.component.ts` → `OrderService.getOrderById()`, con **polling cada 5 s**, también con `setInterval`/`clearInterval` en el propio componente
+
+### Flujo de selección de mesa en `web-clientes`
+
+| Ruta | Componente | Responsabilidad |
+| --- | --- | --- |
+| `/restaurants` | `RestaurantListComponent` | Elegir el restaurante. |
+| `/restaurants/:id` | `TableSelectionComponent` | Indicar el número de personas, consultar mesas libres con capacidad suficiente y seleccionar una. |
+| `/restaurants/:id/menu?tableId=...` | `RestaurantMenuComponent` | Mostrar la mesa y la carta, y permitir añadir platos al pedido. |
+
+Al continuar desde la selección, el componente llama a `TableService.occupy()`. Solo cuando la API confirma que la mesa está `ocupada` ejecuta `CartStore.setTable(table)` y navega a la carta con su `tableId`; un conflicto 409 deselecciona la mesa y permite elegir otra.
+
+`CartStore.table` expone la mesa como una signal de solo lectura. `setTable()` asocia el restaurante y, si cambia, vacía los platos del restaurante anterior. Añadir un plato de otro restaurante también elimina la mesa anterior. Al quitar el último plato se conserva la mesa y el restaurante, mientras que `clear()` los limpia junto con los ítems tras confirmar el pedido.
+
+Si se recarga la carta y la mesa no está en memoria, `RestaurantMenuComponent` la recupera con `TableService.getById()` y vuelve a guardarla en `CartStore`. Si la URL no contiene `tableId`, redirige a `/restaurants/:id` para repetir la selección. Al confirmar, `CartComponent` envía `cartStore.table()?.id ?? null` en el cuerpo de `POST /orders`.
+
+### Gestión de mesas en `web-admin` y `web-empleados`
+
+| App | Ruta | Feature / componente | Responsabilidad |
+| --- | --- | --- | --- |
+| `web-admin` | `/restaurants/:restaurantId/tables` | `features/tables` (`TableListComponent`) | Lista las mesas del restaurante con número, descripción, capacidad, estado y acciones de editar y borrar. |
+| `web-admin` | `/restaurants/:restaurantId/tables/new` y `/restaurants/:restaurantId/tables/:id/edit` | `TableFormComponent` | Crea o edita una mesa con número, capacidad, descripción opcional y estado (`libre`, `ocupada` o `reservada`). |
+| `web-empleados` | `/mesas` | `features/tables` (`TablesComponent`) | Muestra las mesas del restaurante, permite cambiar su estado y enseña los pedidos activos de las mesas ocupadas. |
+
+En `web-admin`, la feature `tables` sigue el mismo patrón que `dishes` e `ingredients`: `TableService` consume `/api/v1/restaurants/:restaurantId/tables` con `environment.apiUrl` y `TableStore` expone `tables`, `loading` y `error` con signals. El acceso está en el submenú de cada restaurante del sidebar y en una tarjeta del dashboard del restaurante (`Armchair` registrado en `app.config.ts`). El formulario valida número y capacidad como enteros positivos y traduce al español los errores de la API, incluido el 409 por número duplicado.
+
+En `web-empleados`, `TablesComponent` inicia el polling de `TableStore` y de `OrderStore` con el `restaurantId` de `AuthStore`. Cada mesa tiene un selector que llama a `PATCH /api/v1/restaurants/:restaurantId/tables/:id/status` y se deshabilita mientras guarda. Para las mesas en estado `ocupada`, el componente filtra los pedidos activos de `OrderStore` por `tableId` y muestra cada ítem con su estado (`pendiente`, `preparando`, `listo` o `entregado`); si no hay pedidos activos lo indica. El enlace `Mesas` del sidebar se muestra a `cocinero`, `camarero` y `manager`, los roles de empleado que pueden leer mesas y cambiar su estado según la API.
 
 ---
 

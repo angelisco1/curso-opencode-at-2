@@ -163,3 +163,45 @@ export class OrderNotFoundError extends AppError {
     super("Pedido no encontrado");
   }
 }
+
+export class TableNotFoundError extends AppError {
+  constructor() {
+    super("Table not found");
+  }
+}
+
+export class TableNotAvailableError extends AppError {
+  constructor() {
+    super("Table is not available");
+  }
+}
+
+export class DuplicatedTableNumberError extends AppError {
+  constructor() {
+    super("Table number already exists in this restaurant");
+  }
+}
+
+export class InvalidTableNumberError extends AppError {
+  constructor(message?: string) {
+    super(message ?? "Invalid table number");
+  }
+}
+
+export class InvalidTableCapacityError extends AppError {
+  constructor(message?: string) {
+    super(message ?? "Invalid table capacity");
+  }
+}
+
+export class InvalidTableStatusError extends AppError {
+  constructor(message?: string) {
+    super(message ?? "Invalid table status");
+  }
+}
+
+export class InvalidPartySizeError extends AppError {
+  constructor(message?: string) {
+    super(message ?? "Invalid party size");
+  }
+}

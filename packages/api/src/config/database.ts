@@ -1,93 +1,96 @@
-import sqlite3 from 'sqlite3'
-import path from 'path'
-import { fileURLToPath } from 'url'
-import { DatabaseNotInitializedError } from '@errors/DomainErrors.js'
+import sqlite3 from "sqlite3";
+import path from "path";
+import { fileURLToPath } from "url";
+import { DatabaseNotInitializedError } from "@errors/DomainErrors.js";
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export class Database {
-    private db: sqlite3.Database | null = null
-    private dbPath: string
+  private db: sqlite3.Database | null = null;
+  private dbPath: string;
 
-    constructor() {
-        const env = process.env.NODE_ENV || 'development'
-        if (env === 'test') {
-            this.dbPath = ':memory:'
-        } else {
-            this.dbPath = path.join(__dirname, '../../resttek.db')
+  constructor() {
+    const env = process.env.NODE_ENV || "development";
+    if (env === "test") {
+      this.dbPath = ":memory:";
+    } else {
+      this.dbPath = path.join(__dirname, "../../resttek.db");
+    }
+  }
+
+  public async initialize(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const dbInstance = new sqlite3.Database(this.dbPath, async (err) => {
+        if (err) {
+          return reject(err);
         }
-    }
 
-    public async initialize(): Promise<void> {
-        return new Promise((resolve, reject) => {
-            const dbInstance = new sqlite3.Database(this.dbPath, async (err) => {
-                if (err) {
-                    return reject(err)
-                }
-
-                this.db = dbInstance
-                try {
-                    await this.run('PRAGMA foreign_keys = ON')
-                    await this.runInitialMigrations()
-                    resolve()
-                } catch (migrateErr) {
-                    reject(migrateErr)
-                }
-            })
-        })
-    }
-
-    public getDb(): sqlite3.Database {
-        if (!this.db) {
-            throw new DatabaseNotInitializedError()
+        this.db = dbInstance;
+        try {
+          await this.run("PRAGMA foreign_keys = ON");
+          await this.runInitialMigrations();
+          resolve();
+        } catch (migrateErr) {
+          reject(migrateErr);
         }
-        return this.db
-    }
+      });
+    });
+  }
 
-    public async run(sql: string, params: any[] = []): Promise<sqlite3.RunResult> {
-        return new Promise((resolve, reject) => {
-            this.getDb().run(sql, params, function (err) {
-                if (err) return reject(err)
-                resolve(this)
-            })
-        })
+  public getDb(): sqlite3.Database {
+    if (!this.db) {
+      throw new DatabaseNotInitializedError();
     }
+    return this.db;
+  }
 
-    public async all<T>(sql: string, params: any[] = []): Promise<T[]> {
-        return new Promise((resolve, reject) => {
-            this.getDb().all(sql, params, (err, rows) => {
-                if (err) return reject(err)
-                resolve(rows as T[])
-            })
-        })
-    }
+  public async run(
+    sql: string,
+    params: any[] = [],
+  ): Promise<sqlite3.RunResult> {
+    return new Promise((resolve, reject) => {
+      this.getDb().run(sql, params, function (err) {
+        if (err) return reject(err);
+        resolve(this);
+      });
+    });
+  }
 
-    public async get<T>(sql: string, params: any[] = []): Promise<T | undefined> {
-        return new Promise((resolve, reject) => {
-            this.getDb().get(sql, params, (err, row) => {
-                if (err) return reject(err)
-                resolve(row as T)
-            })
-        })
-    }
+  public async all<T>(sql: string, params: any[] = []): Promise<T[]> {
+    return new Promise((resolve, reject) => {
+      this.getDb().all(sql, params, (err, rows) => {
+        if (err) return reject(err);
+        resolve(rows as T[]);
+      });
+    });
+  }
 
-    public async close(): Promise<void> {
-        return new Promise((resolve, reject) => {
-            if (this.db) {
-                this.db.close((err) => {
-                    if (err) return reject(err)
-                    this.db = null
-                    resolve()
-                })
-            } else {
-                resolve()
-            }
-        })
-    }
+  public async get<T>(sql: string, params: any[] = []): Promise<T | undefined> {
+    return new Promise((resolve, reject) => {
+      this.getDb().get(sql, params, (err, row) => {
+        if (err) return reject(err);
+        resolve(row as T);
+      });
+    });
+  }
 
-    private async runInitialMigrations(): Promise<void> {
-        const queries = `
+  public async close(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (this.db) {
+        this.db.close((err) => {
+          if (err) return reject(err);
+          this.db = null;
+          resolve();
+        });
+      } else {
+        resolve();
+      }
+    });
+  }
+
+  private async runInitialMigrations(): Promise<void> {
+    const queries = `
             CREATE TABLE IF NOT EXISTS restaurants (
                 id TEXT PRIMARY KEY,
                 name TEXT NOT NULL,
@@ -99,6 +102,19 @@ export class Database {
                 logo_url TEXT,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS tables (
+                id TEXT PRIMARY KEY,
+                restaurant_id TEXT NOT NULL,
+                number INTEGER NOT NULL,
+                description TEXT,
+                capacity INTEGER NOT NULL,
+                status TEXT NOT NULL DEFAULT 'libre',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(restaurant_id, number),
+                FOREIGN KEY(restaurant_id) REFERENCES restaurants(id)
             );
 
             CREATE TABLE IF NOT EXISTS employees (
@@ -164,12 +180,12 @@ export class Database {
                 FOREIGN KEY(order_id) REFERENCES orders(id) ON DELETE CASCADE,
                 FOREIGN KEY(dish_id) REFERENCES dishes(id)
             )
-        `.split(';')
+        `.split(";");
 
-        for (const q of queries) {
-            if (q.trim()) await this.run(q)
-        }
+    for (const q of queries) {
+      if (q.trim()) await this.run(q);
     }
+  }
 }
 
-export const dbConfig = new Database()
+export const dbConfig = new Database();
