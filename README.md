@@ -100,11 +100,11 @@ Tras ejecutar `npm run seed`, estas credenciales están disponibles. **La contra
 | **Admin** | `admin@resttek.com` | — | web-admin |
 | **Gerente** (`manager`) | `gerente1@resttek.com` | rest-1 | web-admin, web-empleados |
 | **Gerente** (`manager`) | `gerente2@resttek.com` | rest-2 | web-admin, web-empleados |
-| **Cocinero** | `cocinero1@resttek.com` | rest-1 | web-empleados (cocina) |
-| **Cocinero** | `cocinero2@resttek.com` | rest-2 | web-empleados (cocina) |
-| **Camarero** | `camarero1@resttek.com` | rest-1 | web-empleados (barra, salón) |
-| **Camarero** | `camarero2@resttek.com` | rest-1 | web-empleados (barra, salón) |
-| **Camarero** | `camarero3@resttek.com` | rest-2 | web-empleados (barra, salón) |
+| **Cocinero** | `cocinero1@resttek.com` | rest-1 | web-empleados (cocina, mesas) |
+| **Cocinero** | `cocinero2@resttek.com` | rest-2 | web-empleados (cocina, mesas) |
+| **Camarero** | `camarero1@resttek.com` | rest-1 | web-empleados (barra, salón, mesas) |
+| **Camarero** | `camarero2@resttek.com` | rest-1 | web-empleados (barra, salón, mesas) |
+| **Camarero** | `camarero3@resttek.com` | rest-2 | web-empleados (barra, salón, mesas) |
 | **Cliente** | `cliente1@resttek.com` | — | web-clientes |
 | **Cliente** | `cliente2@resttek.com` | — | web-clientes |
 
@@ -121,8 +121,9 @@ Por ejemplo, para entrar como admin: usuario `admin@resttek.com`, contraseña `a
 1. Accede a `http://localhost:4200`
 2. Inicia sesión con las credenciales de admin
 3. Navega al **Dashboard** → verás el listado de restaurantes
-4. Entra en un restaurante → explora **Platos**, **Ingredientes**, **Empleados**
+4. Entra en un restaurante → explora **Platos**, **Ingredientes**, **Empleados** y **Mesas**
 5. Prueba a crear un nuevo plato con ingredientes
+6. En **Mesas**, crea, edita, cambia el estado o elimina mesas del restaurante; verás los errores de la API si el número está duplicado o la capacidad no es válida
 
 ### Como Cliente
 
@@ -143,6 +144,8 @@ La mesa se guarda en `CartStore` junto con el pedido en curso. Se conserva aunqu
 3. Verás los pedidos pendientes → marca un ítem como "Preparando" → "Listo"
 4. Inicia sesión como camarero → accedes a **Barra** y **Salón**
 5. En Salón, entrega los ítems que están listos
+6. Entra en **Mesas** (visible para cocinero, camarero y manager) para ver el estado de todas las mesas del restaurante y cambiarlo entre **Libre**, **Ocupada** y **Reservada**
+7. En las mesas ocupadas verás sus pedidos activos y el estado de cada ítem; la vista se actualiza automáticamente cada 30 s
 
 ---
 
